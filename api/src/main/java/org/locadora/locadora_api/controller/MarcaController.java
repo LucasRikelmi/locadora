@@ -8,7 +8,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/marcas")
-@CrossOrigin(origins = "*")
 public class MarcaController {
 
     @Autowired

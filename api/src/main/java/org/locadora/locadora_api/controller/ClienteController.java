@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/clientes")
-@CrossOrigin(origins = "*") // Permite acesso do nosso frontend
 public class ClienteController {
 
     @Autowired

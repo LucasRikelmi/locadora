@@ -8,6 +8,7 @@ import org.locadora.locadora_api.repository.ClienteRepository;
 import org.locadora.locadora_api.repository.ContratoRepository;
 import org.locadora.locadora_api.repository.UsuarioRepository;
 import org.locadora.locadora_api.repository.VeiculoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,7 +103,7 @@ public class ContratoService {
     }
 
     @Transactional
-    public ContratoLocacao encerrar(Long id, DadosDevolucao dados) {
+    public ContratoLocacao encerrar(Long id, DadosDevolucao dados, boolean podeDarDesconto) {
         ContratoLocacao contrato = contratoRepository.findByIdParaAtualizacao(id)
                 .orElseThrow(() -> RegraNegocioException.naoEncontrado("Contrato não encontrado."));
         if (contrato.getStatus() != StatusContrato.ABERTO) {
@@ -114,6 +115,10 @@ public class ContratoService {
         BigDecimal valorFinal = dados.getValorTotalFinal() != null ? dados.getValorTotalFinal() : contrato.getValorTotal();
         if (valorFinal == null || valorFinal.signum() < 0) {
             throw RegraNegocioException.invalido("O valor final não pode ser negativo.");
+        }
+
+        if (!podeDarDesconto && valorFinal.compareTo(contrato.getValorTotal()) < 0) {
+            throw new RegraNegocioException(HttpStatus.FORBIDDEN, "Só gestor ou administrador pode cobrar menos que o valor do contrato.");
         }
 
         // Antes só a primeira locação era devolvida: os outros carros do

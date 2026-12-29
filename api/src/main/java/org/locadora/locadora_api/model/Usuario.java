@@ -15,8 +15,8 @@ public class Usuario { // Pode ser usado como Funcionario
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
-    // ADMIN, GESTOR ou OPERADOR (o front já enviava, mas a entidade descartava).
-    private String perfil;
+    @Enumerated(EnumType.STRING)
+    private Perfil perfil;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id_contato")
@@ -73,11 +73,11 @@ public class Usuario { // Pode ser usado como Funcionario
         this.senha = senha;
     }
 
-    public String getPerfil() {
+    public Perfil getPerfil() {
         return perfil;
     }
 
-    public void setPerfil(String perfil) {
+    public void setPerfil(Perfil perfil) {
         this.perfil = perfil;
     }
 

@@ -8,7 +8,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/modelos")
-@CrossOrigin(origins = "*")
 public class ModeloController {
 
     @Autowired

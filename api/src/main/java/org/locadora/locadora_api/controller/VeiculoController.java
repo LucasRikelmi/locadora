@@ -14,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/veiculos")
-@CrossOrigin(origins = "*")
 public class VeiculoController {
 
     private final VeiculoRepository repository;
@@ -67,6 +66,20 @@ public class VeiculoController {
             atual.setKm(dados.getKm());
         }
         return atual;
+    }
+
+    // Único caminho de volta de MANUTENCAO para DISPONIVEL: sem ele, o carro
+    // devolvido com avaria nunca mais poderia ser alugado.
+    @PutMapping("/{id}/liberar")
+    @Transactional
+    public Veiculo liberarDaManutencao(@PathVariable Long id) {
+        Veiculo veiculo = repository.findByIdParaAtualizacao(id)
+                .orElseThrow(() -> RegraNegocioException.naoEncontrado("Veículo não encontrado."));
+        if (veiculo.getStatus() != StatusVeiculo.MANUTENCAO) {
+            throw RegraNegocioException.conflito("Só veículo em manutenção pode ser liberado.");
+        }
+        veiculo.setStatus(StatusVeiculo.DISPONIVEL);
+        return veiculo;
     }
 
     @DeleteMapping("/{id}")

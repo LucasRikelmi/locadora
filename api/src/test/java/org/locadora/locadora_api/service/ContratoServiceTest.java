@@ -3,11 +3,13 @@ package org.locadora.locadora_api.service;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.locadora.locadora_api.PostgresDeTeste;
 import org.locadora.locadora_api.exception.RegraNegocioException;
 import org.locadora.locadora_api.model.*;
 import org.locadora.locadora_api.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
+@Import(PostgresDeTeste.class)
 class ContratoServiceTest {
 
     @Autowired ContratoService service;
@@ -59,6 +62,7 @@ class ContratoServiceTest {
         Usuario u = new Usuario("vendedor" + System.nanoTime());
         u.setNome("Vendedor");
         u.setSenha("x");
+        u.setPerfil(Perfil.OPERADOR);
         funcionario = usuarioRepository.save(u);
     }
 
@@ -128,13 +132,13 @@ class ContratoServiceTest {
         DadosDevolucao dados = new DadosDevolucao();
         dados.setKmAtual(1200);
         dados.setTipoPagamento(TipoPagamento.PIX);
-        ContratoLocacao fechado = service.encerrar(c.getId(), dados);
+        ContratoLocacao fechado = service.encerrar(c.getId(), dados, false);
 
         assertThat(fechado.getStatus()).isEqualTo(StatusContrato.FECHADO);
         assertThat(fechado.getPagamento()).isNotNull();
         assertThat(veiculoRepository.findById(v1.getId()).orElseThrow().getStatus()).isEqualTo(StatusVeiculo.DISPONIVEL);
         assertThat(veiculoRepository.findById(v2.getId()).orElseThrow().getStatus()).isEqualTo(StatusVeiculo.DISPONIVEL);
-        assertThatThrownBy(() -> service.encerrar(c.getId(), dados)).isInstanceOf(RegraNegocioException.class);
+        assertThatThrownBy(() -> service.encerrar(c.getId(), dados, false)).isInstanceOf(RegraNegocioException.class);
     }
 
     // Race condition: N requisições simultâneas para o MESMO veículo.

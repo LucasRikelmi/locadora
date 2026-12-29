@@ -27,10 +27,10 @@ public class ApiExceptionHandler {
                 .body(Map.of("erro", "O registro foi alterado por outra operação. Atualize a tela e tente novamente."));
     }
 
-    // Ex.: excluir uma marca que ainda tem modelos/veículos vinculados.
+    // Ex.: excluir uma marca que ainda tem modelos, ou repetir uma placa.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> integridade(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("erro", "Registro em uso por outros cadastros; não pode ser alterado/excluído."));
+                .body(Map.of("erro", "Registro duplicado ou em uso por outros cadastros."));
     }
 }

@@ -31,6 +31,8 @@ public class ContratoLocacao {
 
     @ManyToOne // Agregação (Diamante Branco)
     @JoinColumn(name = "id_funcionario")
+    // O contrato mostra quem atendeu, sem expor os dados pessoais do funcionário.
+    @JsonIgnoreProperties({"cpf", "login", "perfil", "contato", "endereco"})
     private Usuario funcionario;
 
     @ManyToOne // Agregação (Diamante Branco)

@@ -14,9 +14,9 @@
 - [x] Testes das regras do front e de ponta a ponta do fluxo de locação
 
 ## 3. Publicação
-- [ ] Servidor na nuvem com HTTPS, API e PostgreSQL
+- [x] Servidor na nuvem com HTTPS, API e PostgreSQL
 - [x] Dados fictícios da demonstração
-- [ ] Restauração diária da demonstração
+- [x] Restauração diária da demonstração
 - [ ] Backup do banco e teste de restauração
 - [ ] Deploy automático a partir da `main`
 

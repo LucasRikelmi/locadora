@@ -9,6 +9,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 
+// Só a versão pública é construída com VITE_DEMO: a senha dela é conhecida e o banco volta ao original todo dia.
+const DEMO = import.meta.env.VITE_DEMO === "sim"
+
 export function Entrar() {
   const entrar = useMutation({
     mutationFn: (credenciais: { login: string; senha: string }) => chamar<Sessao>("POST", "/auth/login", credenciais),
@@ -33,17 +36,23 @@ export function Entrar() {
             </div>
             <Field>
               <FieldLabel htmlFor="login">Usuário</FieldLabel>
-              <Input id="login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+              <Input id="login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} defaultValue={DEMO ? "gestor" : undefined} required />
             </Field>
             <Field>
               <FieldLabel htmlFor="senha">Senha</FieldLabel>
-              <Input id="senha" name="senha" type="password" autoComplete="current-password" required />
+              <Input id="senha" name="senha" type="password" autoComplete="current-password" defaultValue={DEMO ? "locadora-demo" : undefined} required />
             </Field>
             {entrar.error ? <FieldError>{entrar.error.message}</FieldError> : null}
             <Button type="submit" size="lg" disabled={entrar.isPending}>
               {entrar.isPending ? <Spinner data-icon="inline-start" /> : null}
               Entrar
             </Button>
+            {DEMO ? (
+              <p className="text-sm text-muted-foreground">
+                Demonstração com dados fictícios, restaurados todo dia. Não digite dados reais. Para ver o acesso do balcão, troque o
+                usuário por <strong className="text-foreground">operador</strong>.
+              </p>
+            ) : null}
           </FieldGroup>
         </form>
       </div>

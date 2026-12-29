@@ -30,6 +30,12 @@ Para mexer no front com recarga automática, deixe a API no ar e rode:
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
+## Produção
+
+A demonstração fica em [locadora.lucasrikelmi.dev](https://locadora.lucasrikelmi.dev): máquina Arm de 1 GB e PostgreSQL gerenciado na Azure. O banco só aceita conexões da rede interna, e a máquina só expõe as portas 80 e 443.
+
+Na máquina, com os segredos em `/opt/locadora/.env`, `sudo producao/publicar.sh` constrói e sobe a versão. `producao/restaurar-demo.sh` recria os dados fictícios todo dia, às 7h UTC.
+
 ## Testes
 
 ```bash

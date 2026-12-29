@@ -1,0 +1,35 @@
+# Produção: o banco é gerenciado pela Azure e só a web recebe a internet.
+# Segredos em /opt/locadora/.env (DB_URL, DB_USER, DB_PASSWORD e JWT_SECRET), fora do repositório.
+name: locadora
+services:
+  api:
+    build: ../api
+    env_file: /opt/locadora/.env
+    environment:
+      CORS_ORIGENS: https://${DOMINIO:?defina DOMINIO}
+      SPRING_PROFILES_ACTIVE: demo
+      TZ: America/Sao_Paulo
+    mem_limit: 320m
+    restart: unless-stopped
+    logging: &registro
+      options: { max-size: 5m, max-file: "3" }
+
+  web:
+    build:
+      context: ../web
+      args: { VITE_DEMO: sim }
+    environment:
+      ENDERECO: ${DOMINIO}
+    ports: ["80:80", "443:443"]
+    volumes:
+      # Guarda o certificado: sem isto, cada publicação pediria um novo e bateria no limite da Let's Encrypt.
+      - certificados:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 96m
+    restart: unless-stopped
+    logging: *registro
+
+volumes:
+  certificados:

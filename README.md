@@ -2,11 +2,11 @@
 
 Sistema de locação de veículos: clientes, frota, contratos, devolução e pagamento.
 
-**Stack:** Java 17, Spring Boot 3, Spring Security, PostgreSQL 16, Flyway, Docker, JUnit 5 e Testcontainers. O front-end em React está no [roadmap](docs/ROADMAP.md).
+**Stack:** Java 17, Spring Boot 3, Spring Security, PostgreSQL 16, Flyway, Docker, JUnit 5 e Testcontainers. No front, React 19, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query e Playwright. O que falta está no [roadmap](docs/ROADMAP.md).
 
 ```mermaid
 flowchart LR
-  F[Front-end React<br/>em construção] -->|JSON + JWT| A[API Spring Boot]
+  F[Front-end React<br/>servido pelo Caddy] -->|JSON + JWT| A[API Spring Boot]
   A -->|JPA| D[(PostgreSQL)]
   M[Flyway] -->|migrações| D
 ```
@@ -16,26 +16,29 @@ flowchart LR
 Precisa de Docker.
 
 ```bash
-cp .env.example .env   # preencha DB_PASSWORD, JWT_SECRET e ADMIN_SENHA
+cp .env.example .env   # preencha DB_PASSWORD e JWT_SECRET
 docker compose up --build
 ```
 
-A API sobe em `http://localhost:8080`. Para entrar:
+Abra `http://localhost:8000`. Com `PERFIL=demo` no `.env`, o banco já vem com dados fictícios e dois usuários, `operador` e `gestor`, ambos com a senha `locadora-demo`. Essa senha é pública: não use o perfil `demo` com dados reais.
+
+Sem o perfil `demo`, defina `ADMIN_SENHA` para criar o usuário `admin` na primeira subida.
+
+Para mexer no front com recarga automática, deixe a API no ar e rode:
 
 ```bash
-curl -X POST localhost:8080/auth/login -H 'Content-Type: application/json' \
-  -d '{"login":"admin","senha":"<ADMIN_SENHA>"}'
+cd web && npm install && npm run dev   # http://localhost:5173
 ```
-
-Use o `token` da resposta no cabeçalho `Authorization: Bearer <token>`.
 
 ## Testes
 
 ```bash
-cd api && ./mvnw test
+cd api && ./mvnw test        # API
+cd web && npm test           # regras do front
+cd web && npx playwright test  # fluxo completo no navegador, com a demo no ar
 ```
 
-Os testes sobem um PostgreSQL em contêiner, com as mesmas migrações da aplicação. Por isso, também precisam de Docker.
+Os testes da API sobem um PostgreSQL em contêiner, com as mesmas migrações da aplicação. Por isso, também precisam de Docker.
 
 ## Arquitetura
 
@@ -43,7 +46,7 @@ MVC em camadas. Cada camada só conhece a de baixo:
 
 | Camada | Pasta | Papel |
 |---|---|---|
-| View | front-end React | Telas. Conversa com a API por JSON |
+| View | `web/` | Telas em React. Conversa com a API por JSON |
 | Controller | `controller/` | Recebe a requisição e devolve a resposta, sem regra de negócio |
 | Service | `service/` | Regras de negócio e transações |
 | Repository | `repository/` | Acesso ao banco |
@@ -71,8 +74,12 @@ MVC em camadas. Cada camada só conhece a de baixo:
 - **Flyway no lugar de `ddl-auto=update`.** O esquema fica versionado e o Hibernate apenas confere se as entidades batem.
 - **Testes em PostgreSQL, não em H2.** O comportamento das travas depende do banco.
 
+- **O filtro de botões por perfil é só conveniência.** O front esconde o que o usuário não pode fazer, mas quem barra é a API.
+- **O token fica no `sessionStorage`.** É legível por script, ao contrário de um cookie `HttpOnly`. A Content-Security-Policy, que só aceita scripts da própria origem, reduz esse risco.
+
 ## Limites conhecidos
 
+- Um carro alugado não aceita reserva para depois da devolução.
 - O limite de tentativas de login fica na memória, então vale para uma instância só.
 - As listagens não têm paginação e carregam relações sob demanda (N+1).
 - Trocar a senha não invalida os tokens já emitidos, que duram 1 hora.

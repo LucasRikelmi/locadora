@@ -8,14 +8,15 @@
 - [x] Testes de permissão em PostgreSQL real
 
 ## 2. Front-end
-- [ ] React, TypeScript, Vite, Tailwind e shadcn/ui
-- [ ] Login, frota e locação
-- [ ] Clientes, contratos, usuários e relatórios
-- [ ] Testes de componente e de ponta a ponta do fluxo de locação
+- [x] React, TypeScript, Vite, Tailwind e shadcn/ui
+- [x] Login, agenda, frota, locação, contratos e devolução
+- [ ] Clientes, usuários, relatórios e cadastro de marca, modelo e categoria
+- [x] Testes das regras do front e de ponta a ponta do fluxo de locação
 
 ## 3. Publicação
 - [ ] Servidor na nuvem com HTTPS, API e PostgreSQL
-- [ ] Dados fictícios e restauração diária da demonstração
+- [x] Dados fictícios da demonstração
+- [ ] Restauração diária da demonstração
 - [ ] Backup do banco e teste de restauração
 - [ ] Deploy automático a partir da `main`
 

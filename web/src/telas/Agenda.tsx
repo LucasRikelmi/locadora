@@ -21,12 +21,12 @@ const SEMANA = new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
 const MES = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
 
 const COR: Record<Barra["tipo"], string> = {
-  aberto: "bg-alugado text-alugado-texto",
-  atrasado: "bg-destructive text-white",
+  aberto: "bg-primary text-primary-foreground",
+  atrasado: "bg-destructive text-white dark:text-[#2b0400]",
   encerrado: "bg-encerrado text-encerrado-texto",
 }
 
-export function Agenda() {
+export default function Agenda() {
   const [params, setParams] = useSearchParams()
   const frota = useQuery(consultaVeiculos)
   const contratos = useQuery(consultaContratos)
@@ -90,7 +90,7 @@ function Resumo({ frota, contratos, agora }: { frota: Veiculo[]; contratos: Cont
   for (const v of frota) conta[v.status]++
   const atrasados = contratos.filter((c) => estaAtrasado(c, agora)).length
   return (
-    <p className="text-lg text-muted-foreground">
+    <p className="text-muted-foreground">
       {plural(conta.DISPONIVEL, "carro disponível", "carros disponíveis")}, {plural(conta.ALUGADO, "alugado", "alugados")} e{" "}
       {conta.MANUTENCAO} na oficina.
       {atrasados > 0 ? (
@@ -116,7 +116,7 @@ function Quadro({ frota, contratos, inicio, agora, aoAbrir }: QuadroProps) {
   const colunas = { "--dias": DIAS } as CSSProperties
 
   return (
-    <div ref={mostrarHoje} className="mt-6 overflow-x-auto rounded-md border bg-card" tabIndex={0} role="region" aria-label="Quadro de locações por dia">
+    <div ref={mostrarHoje} className="mt-6 overflow-x-auto rounded-xl bg-card" tabIndex={0} role="region" aria-label="Quadro de locações por dia">
       <table className="w-full min-w-[68rem] table-fixed border-collapse" style={colunas}>
         <caption className="pt-3 pb-1 text-left font-semibold">
           <span className="sticky left-0 inline-block px-4 first-letter:uppercase">
@@ -124,7 +124,7 @@ function Quadro({ frota, contratos, inicio, agora, aoAbrir }: QuadroProps) {
           </span>
         </caption>
         <thead>
-          <tr className="border-b">
+          <tr>
             <th scope="col" className="sticky left-0 z-10 w-32 bg-card px-4 text-left align-bottom text-sm font-semibold sm:w-64">
               <span className="sr-only sm:not-sr-only">Veículo</span>
             </th>
@@ -135,7 +135,7 @@ function Quadro({ frota, contratos, inicio, agora, aoAbrir }: QuadroProps) {
                   key={isoDia(d)}
                   scope="col"
                   aria-current={eHoje ? "date" : undefined}
-                  className={cn("border-l pt-2 pb-1 text-center font-normal", eHoje && "bg-foreground text-background")}
+                  className={cn("pt-2 pb-1 text-center font-normal", eHoje && "text-farol")}
                 >
                   <span className="block text-xs">{eHoje ? "hoje" : SEMANA.format(d).replace(".", "")}</span>
                   <span className="block text-xl leading-tight font-bold tabular-nums">{d.getDate()}</span>
@@ -175,7 +175,7 @@ function Linha({ veiculo, dias, hoje, barras, agora, aoAbrir }: LinhaProps) {
   const primeiroLivre = hoje >= 0 ? hoje : dias[0] > agora ? 0 : DIAS
   const largura = 100 / DIAS
   return (
-    <tr className="border-b last:border-b-0">
+    <tr className="border-t">
       <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-normal sm:px-4">
         <span className="flex items-center gap-3">
           <Placa>{veiculo.placa}</Placa>
@@ -188,7 +188,7 @@ function Linha({ veiculo, dias, hoje, barras, agora, aoAbrir }: LinhaProps) {
       <td colSpan={DIAS} className="relative h-14 p-0">
         <div aria-hidden="true" className="absolute inset-0 grid grid-cols-[repeat(var(--dias),minmax(0,1fr))]">
           {dias.map((d, i) => (
-            <span key={isoDia(d)} className={cn("border-l", i === hoje && "bg-accent", i !== hoje && fimDeSemana(d) && "bg-muted")} />
+            <span key={isoDia(d)} className={cn(i === hoje ? "bg-accent" : fimDeSemana(d) && "bg-muted/60")} />
           ))}
         </div>
 
@@ -213,9 +213,9 @@ function Linha({ veiculo, dias, hoje, barras, agora, aoAbrir }: LinhaProps) {
         {veiculo.status === "MANUTENCAO" && primeiroLivre < DIAS ? (
           <span
             style={{ left: `${primeiroLivre * largura}%` }}
-            className="faixa-oficina absolute inset-y-2.5 right-0 flex items-center rounded-l-md px-2"
+            className="faixa-oficina absolute inset-y-2.5 right-0 flex items-center rounded-l-full px-2.5"
           >
-            <span className="rounded-sm bg-oficina px-1.5 pt-1 pb-0.5 text-sm font-semibold text-oficina-texto">Na oficina</span>
+            <span className="rounded-full bg-[#1c2536] px-2.5 pt-1 pb-0.5 text-sm font-semibold text-[#ffd27a]">Na oficina</span>
           </span>
         ) : null}
 
@@ -228,7 +228,7 @@ function Linha({ veiculo, dias, hoje, barras, agora, aoAbrir }: LinhaProps) {
             aria-label={descrever(contrato, tipo)}
             style={{ left: `${inicio}%`, width: `${w}%` }}
             className={cn(
-              "absolute inset-y-2.5 flex items-center overflow-clip rounded-md px-2 pt-0.5 text-left text-sm font-semibold hover:brightness-90 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring",
+              "absolute inset-y-2.5 flex items-center overflow-clip rounded-full px-3.5 pt-0.5 text-left text-sm font-semibold hover:brightness-90 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring",
               COR[tipo],
             )}
           >

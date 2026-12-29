@@ -5,7 +5,7 @@ async function entrar(page: Page, login: string) {
   await page.getByLabel("Usuário").fill(login)
   await page.getByLabel("Senha").fill("locadora-demo")
   await page.getByRole("button", { name: "Entrar" }).click()
-  await expect(page.getByRole("heading", { name: "Agenda da frota" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: /na rua/ })).toBeVisible()
 }
 
 test("senha errada mostra o motivo e não entra", async ({ page }) => {
@@ -49,7 +49,7 @@ test("aluga para um cliente novo, devolve com avaria e a gestão libera o carro"
   await expect(ficha).toBeHidden()
 
   await page.getByRole("link", { name: "Frota" }).click()
-  const linha = page.getByRole("row", { name: /SFT2C45/ })
+  const linha = page.getByRole("listitem", { name: "SFT2C45" })
   await expect(linha).toContainText("Na oficina")
   await linha.getByRole("button", { name: "Liberar" }).click()
   await expect(linha).toContainText("Disponível")
@@ -59,7 +59,7 @@ test("aluga para um cliente novo, devolve com avaria e a gestão libera o carro"
 test("operador não vê as ações da gestão", async ({ page }) => {
   await entrar(page, "operador")
   await page.getByRole("link", { name: "Frota" }).click()
-  await expect(page.getByRole("row", { name: /ZXC9F33/ })).toBeVisible()
+  await expect(page.getByRole("listitem", { name: "ZXC9F33" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Editar" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Cadastrar veículo" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Liberar" })).toHaveCount(0)

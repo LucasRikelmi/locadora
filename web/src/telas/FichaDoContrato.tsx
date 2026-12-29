@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { useEncerrarContrato, useExcluirContrato } from "@/api/consultas"
 import type { Contrato, TipoPagamento } from "@/api/tipos"
 import { Confirmar } from "@/components/Confirmar"
+import { Carro } from "@/components/Carro"
 import { Placa } from "@/components/Placa"
 import { SituacaoContrato } from "@/components/Situacao"
 import { Button } from "@/components/ui/button"
@@ -45,8 +46,13 @@ function Conteudo({ contrato: c, aoFechar }: { contrato: Contrato; aoFechar: () 
 
   return (
     <>
-      <SheetHeader className="gap-3">
-        {veiculo ? <Placa grande>{veiculo.placa}</Placa> : null}
+      <SheetHeader className="gap-5 pt-8">
+        {veiculo ? (
+          <div className="flex items-end justify-between gap-6 pr-8">
+            <Carro veiculo={veiculo} aceso={c.status === "ABERTO"} className="max-w-52" />
+            <Placa>{veiculo.placa}</Placa>
+          </div>
+        ) : null}
         <div>
           <SheetTitle className="text-2xl font-bold">{c.cliente.nome}</SheetTitle>
           <SheetDescription className="text-base">

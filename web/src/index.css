@@ -3,40 +3,72 @@
 @import "@fontsource-variable/overpass";
 @import "@fontsource/barlow-condensed/600.css";
 
+@custom-variant dark (&:is(.dark *));
+
 /*
-  Placa de rodovia e placa de carro: o verde e a letra (Overpass, derivada da
-  Highway Gothic) vêm da sinalização, e a placa é o identificador da frota.
-  Cor só aparece com significado: verde é ação, âmbar é oficina, vermelho é atraso.
+  Estrada à noite. O azul-noite, o azul de destaque e o menu lateral vêm da
+  primeira versão da Locadora; os pontos de luz dela viraram faróis.
+  Cor de estado: azul na rua, âmbar na oficina, vermelho (lanterna) no atraso.
 */
 :root {
   color-scheme: light;
-  --background: #e6eae8;
-  --foreground: #17201c;
-  --card: #ffffff;
-  --card-foreground: #17201c;
+  --background: #e3eaf3;
+  --foreground: #101b2d;
+  --card: #f9fbfe;
+  --card-foreground: #101b2d;
   --popover: #ffffff;
-  --popover-foreground: #17201c;
-  --primary: #0b5c43;
+  --popover-foreground: #101b2d;
+  --primary: #0a62c4;
   --primary-foreground: #ffffff;
-  --secondary: #d5ddd9;
-  --secondary-foreground: #17201c;
-  --muted: #eef1ef;
-  --muted-foreground: #4b5a53;
-  --accent: #dbe7e1;
-  --accent-foreground: #0b3d2d;
-  --destructive: #b3211c;
-  --border: #c0cac5;
-  --input: #84938c;
-  --ring: #1d3f94;
-  --radius: 0.25rem;
+  --secondary: #d3deec;
+  --secondary-foreground: #101b2d;
+  --muted: #e8eef6;
+  --muted-foreground: #4a5b75;
+  --accent: #d6e6fa;
+  --accent-foreground: #0a3f7d;
+  --destructive: #c42b1c;
+  --border: #ccd7e5;
+  --input: #8496b0;
+  --ring: #0a62c4;
+  --radius: 0.625rem;
 
-  --placa: #1d3f94;
-  --alugado: #2b4a7f;
-  --alugado-texto: #ffffff;
-  --encerrado: #cdd6d2;
-  --encerrado-texto: #35423c;
+  --farol: #0a62c4;
   --oficina: #f2b51d;
-  --oficina-texto: #3a2a00;
+  --oficina-forte: #7a5200;
+  --encerrado: #cbd6e4;
+  --encerrado-texto: #34445c;
+  --asfalto: #1c2a42;
+  --vaga: #9fb0c8;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0c1524;
+  --foreground: #e9f0fa;
+  --card: #121e32;
+  --card-foreground: #e9f0fa;
+  --popover: #18263e;
+  --popover-foreground: #e9f0fa;
+  --primary: #1e90ff;
+  --primary-foreground: #04101f;
+  --secondary: #22334f;
+  --secondary-foreground: #e9f0fa;
+  --muted: #1a2942;
+  --muted-foreground: #9db0cb;
+  --accent: #17355c;
+  --accent-foreground: #a9d3ff;
+  --destructive: #ff6f61;
+  --border: #22334f;
+  --input: #52688a;
+  --ring: #5eb0ff;
+
+  --farol: #56acff;
+  --oficina: #ffc342;
+  --oficina-forte: #ffd27a;
+  --encerrado: #2a3b57;
+  --encerrado-texto: #b9c8de;
+  --asfalto: #070d18;
+  --vaga: #3f5475;
 }
 
 @theme inline {
@@ -60,16 +92,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-placa: var(--placa);
-  --color-alugado: var(--alugado);
-  --color-alugado-texto: var(--alugado-texto);
+  --color-farol: var(--farol);
+  --color-oficina: var(--oficina);
+  --color-oficina-forte: var(--oficina-forte);
   --color-encerrado: var(--encerrado);
   --color-encerrado-texto: var(--encerrado-texto);
-  --color-oficina: var(--oficina);
-  --color-oficina-texto: var(--oficina-texto);
-  --radius-sm: 2px;
-  --radius-md: var(--radius);
-  --radius-lg: 6px;
+  --color-asfalto: var(--asfalto);
+  --color-vaga: var(--vaga);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius);
+  --radius-xl: 18px;
   --shadow-xs: none;
   --shadow-sm: none;
 }
@@ -88,5 +121,10 @@
 
 /* Faixa de obra: o carro está parado na oficina. */
 @utility faixa-oficina {
-  background-image: repeating-linear-gradient(-45deg, var(--oficina) 0 9px, #f8d879 9px 18px);
+  background-image: repeating-linear-gradient(-45deg, #f2b51d 0 9px, #1c2536 9px 18px);
+}
+
+/* Faixa tracejada entre as pistas. */
+@utility faixa-pista {
+  background-image: repeating-linear-gradient(90deg, #ffffff59 0 28px, transparent 28px 60px);
 }

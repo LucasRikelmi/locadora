@@ -1,5 +1,5 @@
 import type { Contrato, Veiculo } from "@/api/tipos"
-import { inicioDoDia, somarDias } from "./formato"
+import { inicioDoDia, plural, somarDias } from "./formato"
 
 const MINUTO = 60_000
 const MINUTOS_POR_DIA = 24 * 60
@@ -61,4 +61,41 @@ export function barrasDaAgenda(contratos: Contrato[], veiculo: Veiculo, inicio: 
     }
   }
   return barras
+}
+
+/** Quanto da locação já passou, de 0 (retirada) a 1 (hora de voltar ou atraso). */
+export function percurso(c: Contrato, agora: Date) {
+  const saida = new Date(c.listaLocacao[0].dataRetirada).getTime()
+  const total = previstaDe(c).getTime() - saida
+  if (!(total > 0)) return 1
+  return Math.min(1, Math.max(0, (agora.getTime() - saida) / total))
+}
+
+/** Prazo em palavras: "Volta amanhã", "Atrasado há 2 dias". */
+export function prazo(prevista: Date, agora: Date) {
+  // Conta dias de calendário; o arredondamento absorve a mudança de horário de verão.
+  const dias = Math.round((inicioDoDia(prevista).getTime() - inicioDoDia(agora).getTime()) / (MINUTOS_POR_DIA * MINUTO))
+  if (prevista < agora) return dias === 0 ? "Atrasado hoje" : `Atrasado há ${plural(-dias, "dia", "dias")}`
+  if (dias === 0) return "Volta hoje"
+  if (dias === 1) return "Volta amanhã"
+  return `Volta em ${dias} dias`
+}
+
+export interface Grupo {
+  nome: string
+  diaria: number | null
+  carros: Veiculo[]
+}
+
+/** Agrupa por categoria, da diária mais barata para a mais cara. */
+export function porCategoria(veiculos: Veiculo[]): Grupo[] {
+  const grupos = new Map<string, Grupo>()
+  for (const v of veiculos) {
+    const categoria = v.modelo?.categoria
+    const nome = categoria?.nome ?? "Sem categoria"
+    const grupo = grupos.get(nome) ?? { nome, diaria: categoria?.valorLocacao ?? null, carros: [] }
+    grupo.carros.push(v)
+    grupos.set(nome, grupo)
+  }
+  return [...grupos.values()].toSorted((a, b) => (a.diaria ?? Infinity) - (b.diaria ?? Infinity))
 }

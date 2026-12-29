@@ -6,15 +6,15 @@ import { toast } from "sonner"
 import { clientes as consultaClientes, useAbrirContrato, veiculos as consultaVeiculos } from "@/api/consultas"
 import type { Cliente, Veiculo } from "@/api/tipos"
 import { Carregando, Falhou } from "@/components/Estados"
+import { Carro } from "@/components/Carro"
 import { Placa } from "@/components/Placa"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { diaEHora, isoDia, isoLocal, moeda, plural, somarDias } from "@/lib/formato"
-import { calcularDiarias } from "@/lib/locacao"
+import { calcularDiarias, porCategoria } from "@/lib/locacao"
 import { EscolherCliente } from "./EscolherCliente"
 
 const DIAS_PADRAO = 3
@@ -86,28 +86,36 @@ function Formulario({ disponiveis, clientes }: { disponiveis: Veiculo[]; cliente
   }
 
   return (
-    <form onSubmit={enviar} autoComplete="off" className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <FieldGroup className="rounded-md border bg-card p-5 sm:p-7">
+    <form onSubmit={enviar} autoComplete="off" className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <FieldGroup className="rounded-xl bg-card p-5 sm:p-7">
         <Field data-invalid={semCliente && !cliente}>
           <FieldLabel htmlFor="cliente">Cliente</FieldLabel>
           <EscolherCliente clientes={clientes} escolhido={cliente} aoEscolher={setCliente} invalido={semCliente && !cliente} />
           {semCliente && !cliente ? <FieldError>Escolha quem vai alugar o carro.</FieldError> : null}
         </Field>
-        <Field>
-          <FieldLabel htmlFor="veiculo">Veículo</FieldLabel>
-          <NativeSelect id="veiculo" value={veiculo ? veiculoId : ""} onChange={(e) => setVeiculoId(e.target.value)} required>
-            <NativeSelectOption value="" disabled>Escolha um carro disponível</NativeSelectOption>
-            {porCategoria(disponiveis).map(([categoria, carros]) => (
-              <NativeSelectOptGroup key={categoria} label={categoria}>
-                {carros.map((v) => (
-                  <NativeSelectOption key={v.id} value={v.id}>
-                    {v.placa}, {v.modelo?.nome} {v.cor?.toLowerCase()}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelectOptGroup>
-            ))}
-          </NativeSelect>
-        </Field>
+        <FieldSet>
+          <FieldLegend variant="label">Veículo</FieldLegend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {porCategoria(disponiveis).flatMap(({ diaria, carros }) =>
+              carros.map((v) => (
+                <label
+                  key={v.id}
+                  className="grid cursor-pointer grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-lg bg-muted px-4 py-3 hover:bg-accent has-checked:bg-accent has-checked:outline-2 has-checked:outline-primary has-focus-visible:outline-3 has-focus-visible:outline-ring"
+                >
+                  <input
+                    type="radio" name="veiculo" className="sr-only" value={v.id} required
+                    checked={v.id === veiculo?.id} onChange={() => setVeiculoId(String(v.id))}
+                  />
+                  <Carro veiculo={v} aceso={v.id === veiculo?.id} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold">{v.modelo?.nome}</span>
+                    <span className="block text-sm text-muted-foreground">{v.placa}, {moeda(diaria ?? 0)}</span>
+                  </span>
+                </label>
+              )),
+            )}
+          </div>
+        </FieldSet>
         <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
           <Field>
             <FieldLabel htmlFor="retirada">Retirada</FieldLabel>
@@ -131,7 +139,7 @@ function Formulario({ disponiveis, clientes }: { disponiveis: Veiculo[]; cliente
         </Field>
       </FieldGroup>
 
-      <section aria-label="Resumo do contrato" className="flex flex-col gap-5 rounded-md border bg-card p-5 lg:sticky lg:top-6">
+      <section aria-label="Resumo do contrato" className="flex flex-col gap-5 rounded-xl bg-card p-6 lg:sticky lg:top-7">
         {veiculo ? (
           <Resumo veiculo={veiculo} retirada={retirada} devolucao={devolucao} valido={periodoValido} />
         ) : (
@@ -152,9 +160,10 @@ function Resumo({ veiculo, retirada, devolucao, valido }: { veiculo: Veiculo; re
   const diarias = valido ? calcularDiarias(retirada, devolucao) : 0
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <Placa grande>{veiculo.placa}</Placa>
+      <Carro veiculo={veiculo} aceso className="max-w-64" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">{veiculo.modelo?.marca?.nome} {veiculo.modelo?.nome}</p>
+        <Placa>{veiculo.placa}</Placa>
       </div>
       {valido ? (
         <div aria-live="polite">
@@ -167,15 +176,6 @@ function Resumo({ veiculo, retirada, devolucao, valido }: { veiculo: Veiculo; re
       ) : null}
     </>
   )
-}
-
-function porCategoria(veiculos: Veiculo[]) {
-  const grupos = new Map<string, Veiculo[]>()
-  for (const v of veiculos) {
-    const nome = v.modelo?.categoria ? `${v.modelo.categoria.nome}, ${moeda(v.modelo.categoria.valorLocacao)} por dia` : "Sem categoria"
-    grupos.set(nome, [...(grupos.get(nome) ?? []), v])
-  }
-  return [...grupos].toSorted(([a], [b]) => a.localeCompare(b, "pt-BR"))
 }
 
 function periodoInicial(dia: string | null) {

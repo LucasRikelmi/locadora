@@ -1,12 +1,13 @@
 import { lazy, Suspense } from "react"
 import { Navigate, Route, Routes, useLocation } from "react-router"
 
-import { Cabecalho } from "@/components/Cabecalho"
 import { Carregando } from "@/components/Estados"
-import { Agenda } from "@/telas/Agenda"
+import { Menu } from "@/components/Menu"
 import { Entrar } from "@/telas/Entrar"
+import { Hoje } from "@/telas/Hoje"
 import { useSessao } from "./sessao"
 
+const Agenda = lazy(() => import("@/telas/Agenda"))
 const Frota = lazy(() => import("@/telas/Frota"))
 const Contratos = lazy(() => import("@/telas/Contratos"))
 const NovaLocacao = lazy(() => import("@/telas/NovaLocacao"))
@@ -25,11 +26,13 @@ export function App() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3">
         Ir para o conteúdo
       </a>
-      <Cabecalho usuario={sessao.usuario} />
-      <main id="conteudo" className="mx-auto max-w-[96rem] px-4 pt-6 pb-16 sm:px-6">
+      <div className="mx-auto max-w-[100rem] lg:flex">
+      <Menu usuario={sessao.usuario} />
+      <main id="conteudo" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:py-7 lg:pr-8 lg:pl-3">
         <Suspense fallback={<Carregando />}>
           <Routes>
-            <Route path="/" element={<Agenda />} />
+            <Route path="/" element={<Hoje />} />
+            <Route path="/agenda" element={<Agenda />} />
             <Route path="/frota" element={<Frota />} />
             <Route path="/contratos" element={<Contratos />} />
             <Route path="/locacao" element={<NovaLocacao />} />
@@ -38,6 +41,7 @@ export function App() {
           </Routes>
         </Suspense>
       </main>
+      </div>
     </>
   )
 }

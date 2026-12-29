@@ -4,11 +4,11 @@ import { useSearchParams } from "react-router"
 import { contratos as consulta } from "@/api/consultas"
 import type { Contrato } from "@/api/tipos"
 import { Carregando, Falhou } from "@/components/Estados"
+import { Carro } from "@/components/Carro"
 import { Placa } from "@/components/Placa"
 import { SituacaoContrato } from "@/components/Situacao"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { diaEHora, moeda } from "@/lib/formato"
 import { estaAtrasado, previstaDe, veiculoDe } from "@/lib/locacao"
@@ -59,22 +59,9 @@ export default function Contratos() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="mt-6 rounded-md border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Veículo</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead className="max-md:hidden">Situação</TableHead>
-                <TableHead className="max-md:hidden">Retirada</TableHead>
-                <TableHead className="max-md:hidden">Devolução</TableHead>
-                <TableHead className="text-right max-md:hidden">Valor</TableHead>
-                <TableHead className="pr-4"><span className="sr-only">Ações</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>{visiveis.map((c) => <Linha key={c.id} contrato={c} aoAbrir={abrir} />)}</TableBody>
-          </Table>
-        </div>
+        <ul className="mt-6 flex flex-col gap-2">
+          {visiveis.map((c) => <Linha key={c.id} contrato={c} aoAbrir={abrir} />)}
+        </ul>
       )}
 
       <FichaDoContrato contrato={data.find((c) => String(c.id) === params.get("contrato"))} aoFechar={() => abrir(null)} />
@@ -84,24 +71,30 @@ export default function Contratos() {
 
 function Linha({ contrato: c, aoAbrir }: { contrato: Contrato; aoAbrir: (id: number) => void }) {
   const locacao = c.listaLocacao[0]
+  const veiculo = veiculoDe(c)
   const tipo = c.status !== "ABERTO" ? "encerrado" : estaAtrasado(c, new Date()) ? "atrasado" : "aberto"
   return (
-    <TableRow>
-      <TableCell className="pl-4"><Placa>{veiculoDe(c)?.placa ?? "?"}</Placa></TableCell>
-      <TableCell className="max-w-64 max-md:max-w-36">
-        <span className="block truncate font-semibold">{c.cliente.nome}</span>
-        <span className="text-sm md:hidden"><SituacaoContrato tipo={tipo} /></span>
-      </TableCell>
-      <TableCell className="max-md:hidden"><SituacaoContrato tipo={tipo} /></TableCell>
-      <TableCell className="tabular-nums max-md:hidden">{diaEHora(locacao.dataRetirada)}</TableCell>
-      <TableCell className="tabular-nums max-md:hidden">{diaEHora(c.dataDevolucaoReal ?? locacao.dataDevolucao)}</TableCell>
-      <TableCell className="text-right tabular-nums max-md:hidden">{moeda(c.valorTotal)}</TableCell>
-      <TableCell className="pr-4 text-right">
-        <Button variant={c.status === "ABERTO" ? "outline" : "ghost"} size="sm" onClick={() => aoAbrir(c.id)}>
-          {c.status === "ABERTO" ? "Devolver" : "Ver"}
-          <span className="sr-only"> contrato {c.id}</span>
-        </Button>
-      </TableCell>
-    </TableRow>
+    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-xl bg-card px-4 py-4 sm:px-5 lg:grid-cols-[6rem_minmax(0,1.2fr)_minmax(0,1.5fr)_7rem_6rem] lg:gap-x-6">
+      {veiculo ? <Carro veiculo={veiculo} aceso={c.status === "ABERTO"} /> : <span />}
+      <div className="min-w-0 max-lg:col-span-2">
+        <p className="truncate text-lg leading-snug font-bold">{c.cliente.nome}</p>
+        <p className="truncate text-sm text-muted-foreground">{veiculo?.modelo?.nome}, contrato {c.id}</p>
+      </div>
+      <div className="col-span-2 col-start-1 row-start-2 text-sm lg:col-span-1 lg:col-start-auto lg:row-start-auto">
+        <p className="font-semibold"><SituacaoContrato tipo={tipo} /></p>
+        <p className="text-muted-foreground tabular-nums">
+          De {diaEHora(locacao.dataRetirada)} <span className="whitespace-nowrap">a {diaEHora(c.dataDevolucaoReal ?? locacao.dataDevolucao)}</span>
+        </p>
+        <p className="mt-1 font-semibold tabular-nums lg:hidden">{moeda(c.valorTotal)}</p>
+      </div>
+      <div className="flex flex-col items-end gap-1 max-lg:hidden">
+        <span className="font-bold tabular-nums">{moeda(c.valorTotal)}</span>
+        <Placa>{veiculo?.placa ?? "?"}</Placa>
+      </div>
+      <Button className="max-lg:col-start-3 max-lg:row-start-2" variant={c.status === "ABERTO" ? "secondary" : "ghost"} size="sm" onClick={() => aoAbrir(c.id)}>
+        {c.status === "ABERTO" ? "Devolver" : "Ver"}
+        <span className="sr-only"> contrato {c.id}</span>
+      </Button>
+    </li>
   )
 }

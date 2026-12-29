@@ -5,8 +5,11 @@ import { BrowserRouter } from "react-router"
 
 import { ErroApi } from "@/api/cliente"
 import { Toaster } from "@/components/ui/sonner"
+import { aplicarTema } from "@/lib/tema"
 import { App } from "./App"
 import "./index.css"
+
+aplicarTema()
 
 const cache = new QueryClient({
   defaultOptions: {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { Contrato, Veiculo } from "@/api/tipos"
 import { contem } from "./busca"
 import { isoDia } from "./formato"
-import { barrasDaAgenda, calcularDiarias, estaAtrasado, valorNaDevolucao } from "./locacao"
+import { barrasDaAgenda, calcularDiarias, estaAtrasado, percurso, porCategoria, prazo, valorNaDevolucao } from "./locacao"
 
 const veiculo = { id: 1, placa: "ABC1D23" } as Veiculo
 
@@ -63,4 +63,24 @@ it("isoDia usa o fuso local, não UTC", () => expect(isoDia(new Date(2026, 11, 2
 it("busca ignora acento e ordem", () => {
   expect(contem(["João Batista Nunes"], "nunes joao")).toBe(true)
   expect(contem(["João Batista Nunes"], "maria")).toBe(false)
+})
+
+it("percurso vai de 0 a 1 e não passa disso", () => {
+  expect(percurso(contrato(), em("2026-01-09T00:00"))).toBe(0)
+  expect(percurso(contrato(), em("2026-01-11T12:00"))).toBeCloseTo(0.5)
+  expect(percurso(contrato(), em("2026-01-20T00:00"))).toBe(1)
+})
+
+it.each([
+  ["2026-01-10T18:00", "Volta hoje"],
+  ["2026-01-11T01:00", "Volta amanhã"],
+  ["2026-01-13T09:00", "Volta em 3 dias"],
+  ["2026-01-10T08:00", "Atrasado hoje"],
+  ["2026-01-09T23:00", "Atrasado há 1 dia"],
+])("prazo de %s é %s", (prevista, texto) => expect(prazo(em(prevista), em("2026-01-10T12:00"))).toBe(texto))
+
+it("agrupa por categoria, da mais barata para a mais cara", () => {
+  const carro = (id: number, nome: string, valorLocacao: number) => ({ id, modelo: { categoria: { id, nome, valorLocacao } } }) as Veiculo
+  const grupos = porCategoria([carro(1, "SUV", 270), carro(2, "Econômico", 120), carro(3, "SUV", 270)])
+  expect(grupos.map((g) => [g.nome, g.carros.length])).toEqual([["Econômico", 1], ["SUV", 2]])
 })

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -62,6 +63,7 @@ public class ContratoService {
         contrato.setFuncionario(funcionario);
         contrato.setStatus(StatusContrato.ABERTO);
         contrato.setPagamento(null);
+        contrato.setDataDevolucaoReal(null);
         if (contrato.getDataContrato() == null) contrato.setDataContrato(LocalDate.now());
 
         // Trava os veículos sempre na mesma ordem (por id) para que dois
@@ -156,6 +158,7 @@ public class ContratoService {
         contrato.setPagamento(pagamento); // lado inverso também, para o JSON de resposta já trazer o pagamento
 
         contrato.setStatus(StatusContrato.FECHADO);
+        contrato.setDataDevolucaoReal(dados.getDataDevolucaoReal() != null ? dados.getDataDevolucaoReal() : LocalDateTime.now());
         contrato.setValorTotal(valorFinal);
         return contratoRepository.save(contrato);
     }

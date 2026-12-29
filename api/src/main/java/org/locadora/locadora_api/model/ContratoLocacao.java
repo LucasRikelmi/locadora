@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -15,6 +16,8 @@ public class ContratoLocacao {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private LocalDate dataContrato;
+    private LocalDateTime dataDevolucaoReal;
+
     @Column(precision = 12, scale = 2)
     private BigDecimal valorCaucao;
 
@@ -69,6 +72,14 @@ public class ContratoLocacao {
 
     public void setDataContrato(LocalDate dataContrato) {
         this.dataContrato = dataContrato;
+    }
+
+    public LocalDateTime getDataDevolucaoReal() {
+        return dataDevolucaoReal;
+    }
+
+    public void setDataDevolucaoReal(LocalDateTime dataDevolucaoReal) {
+        this.dataDevolucaoReal = dataDevolucaoReal;
     }
 
     public BigDecimal getValorCaucao() {

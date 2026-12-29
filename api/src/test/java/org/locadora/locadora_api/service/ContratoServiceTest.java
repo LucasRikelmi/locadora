@@ -136,6 +136,7 @@ class ContratoServiceTest {
 
         assertThat(fechado.getStatus()).isEqualTo(StatusContrato.FECHADO);
         assertThat(fechado.getPagamento()).isNotNull();
+        assertThat(fechado.getDataDevolucaoReal()).isNotNull();
         assertThat(veiculoRepository.findById(v1.getId()).orElseThrow().getStatus()).isEqualTo(StatusVeiculo.DISPONIVEL);
         assertThat(veiculoRepository.findById(v2.getId()).orElseThrow().getStatus()).isEqualTo(StatusVeiculo.DISPONIVEL);
         assertThatThrownBy(() -> service.encerrar(c.getId(), dados, false)).isInstanceOf(RegraNegocioException.class);

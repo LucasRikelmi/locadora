@@ -116,7 +116,8 @@ function Quadro({ frota, contratos, inicio, agora, aoAbrir }: QuadroProps) {
   const colunas = { "--dias": DIAS } as CSSProperties
 
   return (
-    <div ref={mostrarHoje} className="mt-6 overflow-x-auto rounded-xl bg-card" tabIndex={0} role="region" aria-label="Quadro de locações por dia">
+    <div className="mt-6 rounded-xl bg-card [clip-path:inset(0_round_18px)]">
+    <div ref={mostrarHoje} className="overflow-x-auto bg-card" tabIndex={0} role="region" aria-label="Quadro de locações por dia">
       <table className="w-full min-w-[68rem] table-fixed border-collapse" style={colunas}>
         <caption className="pt-3 pb-1 text-left font-semibold">
           <span className="sticky left-0 inline-block px-4 first-letter:uppercase">
@@ -158,6 +159,7 @@ function Quadro({ frota, contratos, inicio, agora, aoAbrir }: QuadroProps) {
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   )
 }

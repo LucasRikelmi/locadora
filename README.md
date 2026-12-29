@@ -37,6 +37,20 @@ cd api && ./mvnw test
 
 Os testes sobem um PostgreSQL em contêiner, com as mesmas migrações da aplicação. Por isso, também precisam de Docker.
 
+## Arquitetura
+
+MVC em camadas. Cada camada só conhece a de baixo:
+
+| Camada | Pasta | Papel |
+|---|---|---|
+| View | front-end React | Telas. Conversa com a API por JSON |
+| Controller | `controller/` | Recebe a requisição e devolve a resposta, sem regra de negócio |
+| Service | `service/` | Regras de negócio e transações |
+| Repository | `repository/` | Acesso ao banco |
+| Model | `model/` | Entidades e enums |
+
+`seguranca/` e `exception/` atendem todas as camadas.
+
 ## Permissões
 
 | Ação | Operador | Gestor | Admin |

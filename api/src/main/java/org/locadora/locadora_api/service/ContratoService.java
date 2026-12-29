@@ -37,6 +37,10 @@ public class ContratoService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    public List<ContratoLocacao> listar() {
+        return contratoRepository.findAll();
+    }
+
     // Diárias cobradas: fração de dia conta como dia inteiro, mínimo 1.
     public static long calcularDiarias(Locacao locacao) {
         long minutos = Duration.between(locacao.getDataRetirada(), locacao.getDataDevolucao()).toMinutes();

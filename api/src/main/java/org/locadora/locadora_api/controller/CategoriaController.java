@@ -1,30 +1,33 @@
 package org.locadora.locadora_api.controller;
 
 import org.locadora.locadora_api.model.Categoria;
-import org.locadora.locadora_api.repository.CategoriaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.locadora.locadora_api.service.CategoriaService;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/categorias")
 public class CategoriaController {
 
-    @Autowired
-    private CategoriaRepository repository;
+    private final CategoriaService service;
+
+    public CategoriaController(CategoriaService service) {
+        this.service = service;
+    }
 
     @GetMapping
     public List<Categoria> listar() {
-        return repository.findAll();
+        return service.listar();
     }
 
     @PostMapping
     public Categoria salvar(@RequestBody Categoria categoria) {
-        return repository.save(categoria);
+        return service.salvar(categoria);
     }
 
     @DeleteMapping("/{id}")
     public void deletar(@PathVariable Long id) {
-        repository.deleteById(id);
+        service.excluir(id);
     }
 }

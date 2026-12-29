@@ -2,7 +2,6 @@ package org.locadora.locadora_api.controller;
 
 import org.locadora.locadora_api.model.ContratoLocacao;
 import org.locadora.locadora_api.model.DadosDevolucao;
-import org.locadora.locadora_api.repository.ContratoRepository;
 import org.locadora.locadora_api.service.ContratoService;
 import org.locadora.locadora_api.model.Usuario;
 import org.springframework.http.ResponseEntity;
@@ -15,17 +14,15 @@ import java.util.List;
 @RequestMapping("/contratos")
 public class ContratoController {
 
-    private final ContratoRepository contratoRepository;
     private final ContratoService contratoService;
 
-    public ContratoController(ContratoRepository contratoRepository, ContratoService contratoService) {
-        this.contratoRepository = contratoRepository;
+    public ContratoController(ContratoService contratoService) {
         this.contratoService = contratoService;
     }
 
     @GetMapping
     public List<ContratoLocacao> listar() {
-        return contratoRepository.findAll();
+        return contratoService.listar();
     }
 
     // Abre o contrato: valida disponibilidade (com trava), calcula o preço e marca os veículos como ALUGADO.

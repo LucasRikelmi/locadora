@@ -71,7 +71,7 @@ class PermissoesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/usuarios", "/clientes", "/veiculos", "/contratos", "/marcas", "/modelos", "/categorias", "/auth/eu"})
+    @ValueSource(strings = {"/usuarios", "/clientes", "/veiculos", "/contratos", "/marcas", "/modelos", "/categorias", "/financeiro", "/auth/eu"})
     void semTokenNadaAbre(String rota) throws Exception {
         mvc.perform(get(rota)).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.erro").exists());
     }
@@ -126,6 +126,12 @@ class PermissoesTest {
             "OPERADOR, PUT,    /veiculos/9999/liberar, 403",
             "GESTOR,   PUT,    /veiculos/9999/liberar, 404",
             "OPERADOR, GET,    /veiculos,             200",
+            "OPERADOR, GET,    /financeiro,           403",
+            "GESTOR,   GET,    /financeiro,           200",
+            "GESTOR,   GET,    /financeiro?meses=99,  400",
+            "OPERADOR, GET,    /financeiro/movimentos?de=2026-01-01&ate=2026-01-31, 403",
+            "GESTOR,   GET,    /financeiro/movimentos?de=2026-01-01&ate=2026-01-31, 200",
+            "GESTOR,   GET,    /financeiro/movimentos?de=ontem&ate=2026-01-31, 400",
     })
     void cadaPerfilSoFazOQuePode(Perfil perfil, String metodo, String rota, int esperado) throws Exception {
         MockHttpServletRequestBuilder req = corpo(request(HttpMethod.valueOf(metodo), rota), "{\"nome\":\"X\",\"valorDiaria\":10}");
@@ -178,6 +184,12 @@ class PermissoesTest {
                 .andExpect(jsonPath("$.valorTotal").value(200.0))
                 .andReturn().getResponse().getContentAsString();
         long id = json.readTree(resposta).get("id").asLong();
+
+        // A listagem carrega as relações em lote e precisa trazê-las completas.
+        mvc.perform(como(operador, get("/contratos"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].cliente.nome").value("Cliente"))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].funcionario.nome").value(operador.getNome()))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].listaLocacao[0].veiculo.placa").value(veiculo.getPlaca()));
 
         String comDesconto = "{\"tipoPagamento\":\"PIX\",\"valorTotalFinal\":1,\"temAvaria\":true}";
         mvc.perform(como(operador, corpo(put("/contratos/" + id + "/encerrar"), comDesconto))).andExpect(status().isForbidden());

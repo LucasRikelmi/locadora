@@ -1,10 +1,12 @@
 package org.locadora.locadora_api.model;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Entity; // <--- AGORA É JAKARTA
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Contato {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -45,4 +47,4 @@ public class Contato {
     public void setCelular(String celular) {
         this.celular = celular;
     }
-}
+}

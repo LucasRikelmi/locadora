@@ -10,7 +10,8 @@
 ## 2. Front-end
 - [x] React, TypeScript, Vite, Tailwind e shadcn/ui
 - [x] Login, agenda, frota, locação, contratos e devolução
-- [ ] Clientes, usuários, relatórios e cadastro de marca, modelo e categoria
+- [x] Financeiro, relatórios em PDF e CSV e impressão do contrato
+- [ ] Clientes, usuários e cadastro de marca, modelo e categoria
 - [x] Testes das regras do front e de ponta a ponta do fluxo de locação
 
 ## 3. Publicação
@@ -21,5 +22,6 @@
 - [ ] Deploy automático a partir da `main`
 
 ## 4. Evolução
-- [ ] Paginação e fim das consultas N+1
+- [x] Fim das consultas N+1 na lista de contratos
+- [ ] Paginação
 - [ ] Documentação OpenAPI

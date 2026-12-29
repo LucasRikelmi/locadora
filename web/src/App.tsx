@@ -5,15 +5,18 @@ import { Carregando } from "@/components/Estados"
 import { Menu } from "@/components/Menu"
 import { Entrar } from "@/telas/Entrar"
 import { Hoje } from "@/telas/Hoje"
-import { useSessao } from "./sessao"
+import { usePodeGerir, useSessao } from "./sessao"
 
 const Agenda = lazy(() => import("@/telas/Agenda"))
 const Frota = lazy(() => import("@/telas/Frota"))
 const Contratos = lazy(() => import("@/telas/Contratos"))
+const Financeiro = lazy(() => import("@/telas/Financeiro"))
+const ImprimirContrato = lazy(() => import("@/telas/ImprimirContrato"))
 const NovaLocacao = lazy(() => import("@/telas/NovaLocacao"))
 
 export function App() {
   const sessao = useSessao()
+  const podeGerir = usePodeGerir()
   const { pathname, search } = useLocation()
 
   if (!sessao) {
@@ -28,13 +31,15 @@ export function App() {
       </a>
       <div className="mx-auto max-w-[100rem] lg:flex">
       <Menu usuario={sessao.usuario} />
-      <main id="conteudo" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:py-7 lg:pr-8 lg:pl-3">
+      <main id="conteudo" className="min-w-0 flex-1 print:p-0 px-4 pt-6 pb-28 sm:px-6 lg:py-7 lg:pr-8 lg:pl-3">
         <Suspense fallback={<Carregando />}>
           <Routes>
             <Route path="/" element={<Hoje />} />
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/frota" element={<Frota />} />
             <Route path="/contratos" element={<Contratos />} />
+            <Route path="/contratos/:id/imprimir" element={<ImprimirContrato />} />
+            {podeGerir ? <Route path="/financeiro/:visao?" element={<Financeiro />} /> : null}
             <Route path="/locacao" element={<NovaLocacao />} />
             <Route path="/entrar" element={<VoltarParaOnde />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+
 import { expect, test, type Page } from "@playwright/test"
 
 async function entrar(page: Page, login: string) {
@@ -22,7 +24,7 @@ test("aluga para um cliente novo, devolve com avaria e a gestão libera o carro"
 
   await page.getByRole("link", { name: "Frota" }).click()
   await page.getByRole("searchbox", { name: "Buscar veículo" }).fill("SFT2C45")
-  await page.getByRole("link", { name: "Alugar" }).click()
+  await page.getByRole("listitem", { name: "SFT2C45" }).getByRole("link", { name: "Alugar" }).click()
 
   // Sem cliente, o contrato não abre.
   await page.getByRole("button", { name: "Abrir contrato" }).click()
@@ -46,14 +48,36 @@ test("aluga para um cliente novo, devolve com avaria e a gestão libera o carro"
   await ficha.getByLabel("Voltou com avaria").check()
   await ficha.getByLabel("O que aconteceu com o carro").fill("Risco na porta")
   await ficha.getByRole("button", { name: "Registrar devolução" }).click()
-  await expect(ficha).toBeHidden()
+
+  // Fechou: a ficha continua aberta e oferece o comprovante.
+  await expect(ficha).toContainText("O carro foi para a oficina")
+  await ficha.getByRole("link", { name: "Imprimir comprovante" }).click()
+  await expect(page.getByRole("article")).toContainText(nome)
+  await expect(page.getByRole("article")).toContainText("Risco na porta")
 
   await page.getByRole("link", { name: "Frota" }).click()
   const linha = page.getByRole("listitem", { name: "SFT2C45" })
   await expect(linha).toContainText("Na oficina")
   await linha.getByRole("button", { name: "Liberar" }).click()
+  await page.getByLabel("O que foi feito").fill("Pintura da porta")
+  await page.getByLabel("Quanto custou").fill("350.50")
+  await page.getByRole("button", { name: "Liberar carro" }).click()
   await expect(linha).toContainText("Disponível")
   await expect(linha).toContainText("9.500")
+
+  // O pagamento e a despesa aparecem no financeiro.
+  await page.getByRole("link", { name: "Financeiro" }).click()
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("recebidos em")
+  await page.getByRole("link", { name: "Carros", exact: true }).click()
+  await expect(page.getByRole("listitem", { name: /SFT2C45/ })).toContainText("R$")
+
+  await page.getByRole("link", { name: "Relatórios" }).click()
+  await expect(page.getByRole("article")).toContainText(nome)
+  const [arquivo] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar CSV" }).click()])
+  expect(arquivo.suggestedFilename()).toMatch(/^financeiro-.+\.csv$/)
+  const conteudo = await readFile(await arquivo.path(), "utf8")
+  expect(conteudo).toContain(nome)
+  expect(conteudo).toContain("Oficina: Pintura da porta;SFT2C45;;-350,50")
 })
 
 test("operador não vê as ações da gestão", async ({ page }) => {
@@ -63,6 +87,9 @@ test("operador não vê as ações da gestão", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Editar" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Cadastrar veículo" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Liberar" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Financeiro" })).toHaveCount(0)
+  await page.goto("/financeiro")
+  await expect(page.getByRole("heading", { name: /na rua/ })).toBeVisible()
 })
 
 test("sair apaga a sessão", async ({ page }) => {

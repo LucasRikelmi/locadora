@@ -97,4 +97,35 @@ export interface DadosVeiculo {
   modelo: { id: number }
 }
 
+export interface CarroFinanceiro {
+  veiculoId: number
+  recebido: number
+  oficina: number
+}
+
+export interface ResumoFinanceiro {
+  /** Do mais antigo ao atual. "mes" vem como "2026-12". */
+  meses: { mes: string; recebido: number; oficina: number }[]
+  mesAnteriorAteHoje: number
+  formas: { tipo: TipoPagamento; valor: number; contratos: number }[]
+  carros: CarroFinanceiro[]
+}
+
+export interface Movimento {
+  dia: string
+  origem: "CONTRATO" | "OFICINA"
+  contratoId: number | null
+  descricao: string | null
+  placas: string | null
+  forma: TipoPagamento | null
+  /** Positivo entra, negativo sai. */
+  valor: number
+}
+
+export interface Liberacao {
+  id: number
+  descricao: string
+  custo: number
+}
+
 export type NovoCliente = Omit<Cliente, "id">

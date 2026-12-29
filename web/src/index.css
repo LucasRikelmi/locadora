@@ -119,6 +119,18 @@
   }
 }
 
+/* Impressão e PDF: só a folha, em A4. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+}
+
+/* Dinheiro na cena, que é escura nos dois temas: azul entra, âmbar vai para a oficina. */
+@theme {
+  --color-entrou: #1e90ff;
+  --color-gasto: #c98a12;
+}
+
 /* Faixa de obra: o carro está parado na oficina. */
 @utility faixa-oficina {
   background-image: repeating-linear-gradient(-45deg, #f2b51d 0 9px, #1c2536 9px 18px);

@@ -1,4 +1,6 @@
+import { PrinterIcon } from "lucide-react"
 import { useState, type FormEvent } from "react"
+import { Link } from "react-router"
 import { toast } from "sonner"
 
 import { useEncerrarContrato, useExcluirContrato } from "@/api/consultas"
@@ -15,16 +17,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { diaEHora, isoLocal, km, moeda } from "@/lib/formato"
+import { diaEHora, isoLocal, km, moeda, PAGAMENTO } from "@/lib/formato"
 import { estaAtrasado, valorNaDevolucao, veiculoDe } from "@/lib/locacao"
 import { usePodeGerir } from "@/sessao"
-
-const PAGAMENTO: Record<TipoPagamento, string> = {
-  PIX: "Pix",
-  CREDITO: "Cartão de crédito",
-  DEBITO: "Cartão de débito",
-  DINHEIRO: "Dinheiro",
-}
 
 export function FichaDoContrato({ contrato, aoFechar }: { contrato?: Contrato; aoFechar: () => void }) {
   return (
@@ -39,6 +34,7 @@ export function FichaDoContrato({ contrato, aoFechar }: { contrato?: Contrato; a
 function Conteudo({ contrato: c, aoFechar }: { contrato: Contrato; aoFechar: () => void }) {
   const podeGerir = usePodeGerir()
   const excluir = useExcluirContrato()
+  const [acabouDeFechar, setAcabouDeFechar] = useState(false)
   const locacao = c.listaLocacao[0]
   const veiculo = veiculoDe(c)
   const ocorrencias = c.listaLocacao.flatMap((l) => l.listaOcorrencias)
@@ -97,7 +93,19 @@ function Conteudo({ contrato: c, aoFechar }: { contrato: Contrato; aoFechar: () 
           ) : null}
         </dl>
 
-        {c.status === "ABERTO" ? <FormDevolucao contrato={c} aoFechar={aoFechar} /> : null}
+        {acabouDeFechar ? (
+          <p role="status" className="rounded-lg bg-muted p-4 font-semibold">
+            Devolução registrada. {veiculo?.status === "MANUTENCAO" ? "O carro foi para a oficina." : "O carro está disponível."}
+          </p>
+        ) : null}
+        <Button asChild size={acabouDeFechar ? "lg" : "default"} variant={acabouDeFechar ? "default" : "secondary"}>
+          <Link to={`/contratos/${c.id}/imprimir`}>
+            <PrinterIcon data-icon="inline-start" />
+            {c.status === "ABERTO" ? "Imprimir contrato" : "Imprimir comprovante"}
+          </Link>
+        </Button>
+
+        {c.status === "ABERTO" ? <FormDevolucao contrato={c} aoRegistrar={() => setAcabouDeFechar(true)} /> : null}
 
         {podeGerir ? (
           <Confirmar
@@ -121,7 +129,7 @@ function Conteudo({ contrato: c, aoFechar }: { contrato: Contrato; aoFechar: () 
   )
 }
 
-function FormDevolucao({ contrato, aoFechar }: { contrato: Contrato; aoFechar: () => void }) {
+function FormDevolucao({ contrato, aoRegistrar }: { contrato: Contrato; aoRegistrar: () => void }) {
   const podeDarDesconto = usePodeGerir()
   const encerrar = useEncerrarContrato()
   const kmAtual = veiculoDe(contrato)?.km ?? 0
@@ -135,23 +143,16 @@ function FormDevolucao({ contrato, aoFechar }: { contrato: Contrato; aoFechar: (
   function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget)
-    encerrar.mutate(
-      {
-        id: contrato.id,
-        dataDevolucaoReal: devolvido,
-        kmAtual: Number(dados.get("km")),
-        temAvaria: avaria,
-        obsAvaria: String(dados.get("obsAvaria") ?? "").trim(),
-        tipoPagamento: dados.get("pagamento") as TipoPagamento,
-        valorTotalFinal: Number(valorDigitado ?? sugerido),
-      },
-      {
-        onSuccess: () => {
-          toast.success(avaria ? "Devolução registrada. O carro foi para a oficina." : "Devolução registrada. O carro está disponível.")
-          aoFechar()
-        },
-      },
-    )
+    // O formulário some quando o contrato fecha, e o onSuccess do mutate não roda em tela desmontada.
+    encerrar.mutateAsync({
+      id: contrato.id,
+      dataDevolucaoReal: devolvido,
+      kmAtual: Number(dados.get("km")),
+      temAvaria: avaria,
+      obsAvaria: String(dados.get("obsAvaria") ?? "").trim(),
+      tipoPagamento: dados.get("pagamento") as TipoPagamento,
+      valorTotalFinal: Number(valorDigitado ?? sugerido),
+    }).then(aoRegistrar, () => undefined) // o erro já aparece no formulário
   }
 
   return (

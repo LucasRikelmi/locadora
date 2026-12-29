@@ -1,5 +1,6 @@
 package org.locadora.locadora_api.controller;
 
+import org.locadora.locadora_api.model.DadosLiberacao;
 import org.locadora.locadora_api.model.Veiculo;
 import org.locadora.locadora_api.service.VeiculoService;
 import org.springframework.http.ResponseEntity;
@@ -33,8 +34,8 @@ public class VeiculoController {
     }
 
     @PutMapping("/{id}/liberar")
-    public Veiculo liberarDaManutencao(@PathVariable Long id) {
-        return service.liberarDaManutencao(id);
+    public Veiculo liberarDaManutencao(@PathVariable Long id, @RequestBody(required = false) DadosLiberacao dados) {
+        return service.liberarDaManutencao(id, dados);
     }
 
     @DeleteMapping("/{id}")

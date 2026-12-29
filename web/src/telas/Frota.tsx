@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, SearchIcon } from "lucide-react"
 import { useDeferredValue, useState } from "react"
 import { Link, useSearchParams } from "react-router"
-import { toast } from "sonner"
 
-import { useLiberarVeiculo, veiculos as consulta } from "@/api/consultas"
+import { veiculos as consulta } from "@/api/consultas"
 import type { StatusVeiculo, Veiculo } from "@/api/tipos"
 import { Carregando, Falhou } from "@/components/Estados"
 import { Carro } from "@/components/Carro"
@@ -19,6 +18,7 @@ import { contem } from "@/lib/busca"
 import { porCategoria } from "@/lib/locacao"
 import { usePodeGerir } from "@/sessao"
 import { FormVeiculo } from "./FormVeiculo"
+import { LiberarVeiculo } from "./LiberarVeiculo"
 
 const FILTROS: { valor: StatusVeiculo | "TODOS"; texto: string }[] = [
   { valor: "TODOS", texto: "Todos" },
@@ -108,7 +108,6 @@ export default function Frota() {
 }
 
 function Ficha({ veiculo: v, podeGerir, aoEditar }: { veiculo: Veiculo; podeGerir: boolean; aoEditar: () => void }) {
-  const liberar = useLiberarVeiculo()
   return (
     <li aria-label={v.placa} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-x-5 gap-y-4 rounded-xl bg-card p-5">
       <Carro veiculo={v} aceso={v.status === "ALUGADO"} />
@@ -128,17 +127,7 @@ function Ficha({ veiculo: v, podeGerir, aoEditar }: { veiculo: Veiculo; podeGeri
             <Button asChild variant="secondary" size="sm"><Link to={`/locacao?veiculo=${v.id}`}>Alugar</Link></Button>
           ) : null}
           {podeGerir && v.status === "MANUTENCAO" ? (
-            <Button
-              variant="secondary" size="sm" disabled={liberar.isPending}
-              onClick={() =>
-                liberar.mutate(v.id, {
-                  onSuccess: () => toast.success(`${v.placa} liberado da oficina`),
-                  onError: (e) => toast.error(e.message),
-                })
-              }
-            >
-              Liberar
-            </Button>
+            <LiberarVeiculo veiculo={v} />
           ) : null}
         </div>
       </div>

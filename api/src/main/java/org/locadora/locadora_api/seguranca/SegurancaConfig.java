@@ -58,6 +58,7 @@ public class SegurancaConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/financeiro/**").hasAnyRole("ADMIN", "GESTOR")
                         .requestMatchers(HttpMethod.POST, "/marcas", "/modelos", "/categorias", "/veiculos")
                             .hasAnyRole("ADMIN", "GESTOR")
                         .requestMatchers(HttpMethod.PUT, "/veiculos/*/liberar").hasAnyRole("ADMIN", "GESTOR")
